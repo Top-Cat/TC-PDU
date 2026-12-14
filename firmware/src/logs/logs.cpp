@@ -140,6 +140,7 @@ void syslogTask(void * parameter) {
 
 void PDULogs::setupTask() {
   SPIFFS.begin(true);
+  fileLog.initializeCache();
 
   LogProcess* test;
   EmailQueue = xQueueCreate(5, sizeof(&test));
