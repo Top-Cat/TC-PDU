@@ -1,5 +1,5 @@
 #include "filelog.h"
-#include "network.h"
+#include "network_service.h"
 #include "config.h"
 
 void FileLogger::process(LogProcess* state) {

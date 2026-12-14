@@ -2,7 +2,7 @@
 #include "config.h"
 #include "control.h"
 #include "i2c.h"
-#include "network.h"
+#include "network_service.h"
 #include "version.h"
 #include "frequency.h"
 
@@ -134,7 +134,7 @@ void PDUWeb::controlEndpoints() {
 
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, [&]() { });
+  });
 
   server->on("/api/reboot", HTTP_POST, [&]() {
     String user;
@@ -144,7 +144,7 @@ void PDUWeb::controlEndpoints() {
 
     sendStaticHeaders();
     server->send(200, textPlain, "REBOOTING");
-  }, [&]() { });
+  });
 
   server->on("/api/calibrate", HTTP_POST, [&]() {
     String user;
@@ -166,5 +166,5 @@ void PDUWeb::controlEndpoints() {
 
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, [&]() { });
+  });
 }

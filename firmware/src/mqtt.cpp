@@ -1,5 +1,5 @@
 #include "mqtt.h"
-#include "network.h"
+#include "network_service.h"
 #include "config.h"
 #include "control.h"
 #include "i2c.h"

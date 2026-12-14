@@ -1,5 +1,5 @@
 #include "syslog.h"
-#include "network.h"
+#include "network_service.h"
 #include "config.h"
 
 void SyslogLogger::process(LogProcess* state) {
@@ -25,7 +25,7 @@ void SyslogLogger::process(LogProcess* state) {
   strftime(&buffer[p], sizeof(buffer) - p, "%z", lt);
 
   udp->beginPacket(conf->host.c_str(), conf->port);
-  udp->printf("<%d>%d %s %s tc-pdu - - - [%s] [%s] %s\n", priority, version, buffer, hostname, log->user, LOGTYPE[log->type], log->message);
+  udp->printf("<%d>%d %s %s tc-pdu - - - [%s] [%s] %s\n", priority, version, buffer, hostname.c_str(), log->user, LOGTYPE[log->type], log->message);
   udp->endPacket();
 }
 

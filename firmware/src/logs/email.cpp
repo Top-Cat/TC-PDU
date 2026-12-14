@@ -1,5 +1,5 @@
 #include "email.h"
-#include "network.h"
+#include "network_service.h"
 
 Session_Config EmailLogger::setupConfig(LogConfig* logConf) {
   Session_Config config;

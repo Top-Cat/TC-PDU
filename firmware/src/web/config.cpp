@@ -2,7 +2,7 @@
 #include "config.h"
 #include "../logs/logs.h"
 #include "mqtt.h"
-#include "network.h"
+#include "network_service.h"
 
 void PDUWeb::configEndpoints() {
   server->on("/api/config", HTTP_GET, [&]() {
@@ -91,7 +91,7 @@ void PDUWeb::configEndpoints() {
     network.reconfigureWifi();
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, []() { });
+  });
 
   server->on("/api/config/radius", HTTP_POST, [&]() {
     String user;
@@ -114,7 +114,7 @@ void PDUWeb::configEndpoints() {
     config.save();
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, [&]() { });
+  });
 
   server->on("/api/config/ntp", HTTP_POST, [&]() {
     String user;
@@ -141,7 +141,7 @@ void PDUWeb::configEndpoints() {
     config.save();
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, [&]() { });
+  });
 
   server->on("/api/config/auth", HTTP_POST, [&]() {
     String user;
@@ -180,7 +180,7 @@ void PDUWeb::configEndpoints() {
 
     server->send(200, textPlain, "DONE");
     config.save();
-  }, [&]() { });
+  });
 
   server->on("/api/config/log", HTTP_POST, [&]() {
     String user;
@@ -204,7 +204,7 @@ void PDUWeb::configEndpoints() {
     config.save();
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, [&]() { });
+  });
 
   server->on("/api/config/smtp", HTTP_POST, [&]() {
     String user;
@@ -230,7 +230,7 @@ void PDUWeb::configEndpoints() {
     config.save();
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, [&]() { });
+  });
 
   server->on("/api/config/mqtt", HTTP_POST, [&]() {
     String user;
@@ -260,7 +260,7 @@ void PDUWeb::configEndpoints() {
     mqtt.triggerChanges();
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, [&]() { });
+  });
 
   server->on("/api/config/syslog", HTTP_POST, [&]() {
     String user;
@@ -282,5 +282,5 @@ void PDUWeb::configEndpoints() {
     config.save();
     sendStaticHeaders();
     server->send(200, textPlain, "DONE");
-  }, [&]() { });
+  });
 }

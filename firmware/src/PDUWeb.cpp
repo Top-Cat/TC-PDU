@@ -1,6 +1,6 @@
 #include <esp_task_wdt.h>
 
-#include "network.h"
+#include "network_service.h"
 #include "config.h"
 #include "logs/logs.h"
 #include "i2c.h"
@@ -41,6 +41,8 @@ void logStartupError(esp_reset_reason_t reason) {
     case ESP_RST_WDT:
       logStartupError("other watchdog");
       break;
+    default:
+      break;
   }
 }
 
@@ -65,7 +67,12 @@ void setup() {
   logStartupError(reason);
 
   // Setup watchdog
-  esp_task_wdt_init(WDT_TIMEOUT, true);
+  esp_task_wdt_config_t wdcfg = {
+    .timeout_ms = WDT_TIMEOUT,
+    .idle_core_mask = (1 << portNUM_PROCESSORS) - 1,
+    .trigger_panic = true
+  };
+  esp_task_wdt_init(&wdcfg);
   esp_task_wdt_add(NULL);
 
   while (!network.setupComplete) {

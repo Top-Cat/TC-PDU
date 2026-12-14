@@ -4,7 +4,7 @@
 #include "email.h"
 #include "syslog.h"
 #include "config.h"
-#include "network.h"
+#include "network_service.h"
 
 const char* LOGTYPE[12] = {"Outlet State", "IP", "Firmware", "Crash", "Login", "Login Failure", "Config", "Overload", "Outlet Trip", "Outlet Alarm", "Boot", "Network"};
 

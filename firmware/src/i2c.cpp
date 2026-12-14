@@ -158,6 +158,13 @@ void ModuleBus::task() {
   uint8_t buffer[29];
 
   for (uint8_t address = 0; address < 127; ++address) {
+    if (address == 0x50) continue; // Reserved address for external eeprom
+
+    Wire.beginTransmission(address);
+    uint8_t error = Wire.endTransmission();
+
+    if (error != 0) continue;
+
     if (address == 0x68) {
       this->hasRtc = true;
       rtc->refresh();
@@ -172,15 +179,8 @@ void ModuleBus::task() {
       time_t t = mktime(&tm);
       struct timeval now = { .tv_sec = t };
       settimeofday(&now, NULL);
-    } else if (address == 0x50) {
-      // Reserved address for external eeprom
     } else {
-      Wire.beginTransmission(address);
-      uint8_t error = Wire.endTransmission();
-
-      if (error == 0) {
-        addresses[idx++] = address;
-      }
+      addresses[idx++] = address;
     }
   }
 

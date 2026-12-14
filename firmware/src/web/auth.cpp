@@ -1,6 +1,6 @@
 #include "web.h"
 #include "../auth/radius.h"
-#include "network.h"
+#include "network_service.h"
 #include "../logs/logs.h"
 
 bool PDUWeb::checkCredentials(const char* user, const char* pass) {
@@ -112,7 +112,7 @@ void PDUWeb::authEndpoints() {
     }
 
     logger.msg(msg);
-  }, [&]() { });
+  });
 }
 
 void PDUWeb::setSession(JWTConfig* conf, time_t now, const char* user) {

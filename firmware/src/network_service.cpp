@@ -1,8 +1,9 @@
-#include "network.h"
+#include "network_service.h"
 
 #include "config.h"
 #include "logs/logs.h"
 #include "esp_sntp.h"
+#include "esp_mac.h"
 #include "i2c.h"
 
 char hostname[14];
@@ -11,10 +12,12 @@ void timeavailable(struct timeval *t) {
   bus.setTime(t->tv_sec);
 }
 
-void Network::task() {
+void NetworkService::task() {
   setupETH();
+#if SOC_WIFI_SUPPORTED
   setupAP();
   setupWifi();
+#endif
 
   delay(1);
 
@@ -38,6 +41,7 @@ void Network::task() {
   snprintf(msg->message, sizeof(msg->message), "Network setup complete");
   logger.msg(msg);
 
+#if SOC_WIFI_SUPPORTED
   nextWifi = esp_timer_get_time() + RETRY_WIFI;
 
   while (true) {
@@ -57,17 +61,23 @@ void Network::task() {
 
     delay(500);
   }
+#else
+  vTaskDelete(NULL);
+#endif
 }
 
-bool Network::isConnected() {
+bool NetworkService::isConnected() {
   return eth || wifi;
 }
 
-void Network::reconfigureWifi() {
+void NetworkService::reconfigureWifi() {
+#if SOC_WIFI_SUPPORTED
   wifiReconfigured = true;
+#endif
 }
 
-void Network::setupWifi() {
+void NetworkService::setupWifi() {
+#if SOC_WIFI_SUPPORTED
   WifiConfig* wifiConf = config.getWifi();
   WiFi.mode(WIFI_AP_STA);
 
@@ -87,14 +97,16 @@ void Network::setupWifi() {
   } else {
     WiFi.disconnect();
   }
+#endif
 }
 
-void Network::setupETH() {
-  WiFi.onEvent(ethEventStatic);
-  ETH.begin(ETH_ADDR, ETH_POWER_PIN, ETH_MDC_PIN, ETH_MDIO_PIN, ETH_TYPE, ETH_CLK_MODE);
+void NetworkService::setupETH() {
+  Network.onEvent(ethEventStatic);
+  ETH.begin(ETH_TYPE, ETH_ADDR, ETH_MDC_PIN, ETH_MDIO_PIN, ETH_POWER_PIN, ETH_CLK_MODE);
 }
 
-void Network::setupAP() {
+void NetworkService::setupAP() {
+#if SOC_WIFI_SUPPORTED
   Serial.println("Setup AP");
 
   ap = true;
@@ -103,15 +115,16 @@ void Network::setupAP() {
   IPAddress IP = WiFi.softAPIP();
   Serial.print("AP IP address: ");
   Serial.println(IP);
+#endif
 }
 
-String Network::getMac() const {
+String NetworkService::getMac() const {
   char macStr[7];
   snprintf(macStr, sizeof(macStr), "%02x%02x%02x", ethmac[3], ethmac[4], ethmac[5]);
   return macStr;
 }
 
-void Network::ethEvent(WiFiEvent_t event)
+void NetworkService::ethEvent(arduino_event_id_t event)
 {
   switch (event) {
     case ARDUINO_EVENT_ETH_START:
@@ -131,6 +144,7 @@ void Network::ethEvent(WiFiEvent_t event)
       ethConnected = true;
       break;
 
+#if SOC_WIFI_SUPPORTED
     case ARDUINO_EVENT_WIFI_STA_CONNECTED:
       if (!wifiConnected) {
         LogLine* msg = new LogLine();
@@ -142,7 +156,9 @@ void Network::ethEvent(WiFiEvent_t event)
       }
       wifiConnected = true;
       break;
+#endif
 
+#if SOC_WIFI_SUPPORTED
     case ARDUINO_EVENT_WIFI_STA_GOT_IP:
       {
         wifi = true;
@@ -150,10 +166,11 @@ void Network::ethEvent(WiFiEvent_t event)
         WifiConfig* wifiConfig = config.getWifi();
         LogLine* msg = new LogLine();
         msg->type = DEVICE_IP;
-        snprintf(msg->message, sizeof(msg->message), "WiFi IP: %s, STA: %s", WiFi.localIP().toString(), wifiConfig->ssid);
+        snprintf(msg->message, sizeof(msg->message), "WiFi IP: %s, STA: %s", WiFi.localIP().toString().c_str(), wifiConfig->ssid.c_str());
         logger.msg(msg);
       }
       break;
+#endif
 
     case ARDUINO_EVENT_ETH_GOT_IP:
       {
@@ -161,12 +178,13 @@ void Network::ethEvent(WiFiEvent_t event)
 
         LogLine* msg = new LogLine();
         msg->type = DEVICE_IP;
-        snprintf(msg->message, sizeof(msg->message), "ETH IP: %s (%s DUPLEX, %d Mbps)", ETH.localIP().toString(), ETH.fullDuplex() ? "FULL" : "HALF", ETH.linkSpeed());
+        snprintf(msg->message, sizeof(msg->message), "ETH IP: %s (%s DUPLEX, %d Mbps)", ETH.localIP().toString().c_str(), ETH.fullDuplex() ? "FULL" : "HALF", ETH.linkSpeed());
         logger.msg(msg);
       }
 
       break;
 
+#if SOC_WIFI_SUPPORTED
     case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
       wifi = false;
 
@@ -181,6 +199,7 @@ void Network::ethEvent(WiFiEvent_t event)
       }
       wifiConnected = false;
       break;
+#endif
 
     case ARDUINO_EVENT_ETH_DISCONNECTED:
       eth = false;
@@ -204,10 +223,13 @@ void Network::ethEvent(WiFiEvent_t event)
         logger.msg(msg);
       }
       break;
+
+    default:
+      break;
   }
 }
 
-String Network::getFormattedTime() const {
+String NetworkService::getFormattedTime() const {
   struct tm ptm;
   getLocalTime(&ptm, 1000);
 
@@ -217,24 +239,24 @@ String Network::getFormattedTime() const {
   return buffer;
 }
 
-time_t Network::getEpochTime() const {
+time_t NetworkService::getEpochTime() const {
   struct tm timeinfo;
   getLocalTime(&timeinfo, 1000);
   return mktime(&timeinfo);
 }
 
-uint64_t Network::getEpochMs() const {
+uint64_t NetworkService::getEpochMs() const {
   struct timeval tv;
 	gettimeofday(&tv, NULL);
   return (tv.tv_sec * 1000LL + (tv.tv_usec / 1000LL));
 }
 
-bool Network::hasTime() const {
+bool NetworkService::hasTime() const {
   struct tm timeinfo;
   return getLocalTime(&timeinfo, 1000);
 }
 
-uint16_t Network::getOffset() const {
+uint16_t NetworkService::getOffset() const {
     time_t t, t2;
     struct tm *tm2;
 
@@ -245,8 +267,9 @@ uint16_t Network::getOffset() const {
     return t - t2;
 }
 
-WifiState Network::wifiState() const {
+WifiState NetworkService::wifiState() const {
   WifiState state;
+#if SOC_WIFI_SUPPORTED
   state.connected = wifi;
   state.mac = WiFi.macAddress();
   state.ip = WiFi.localIP().toString();
@@ -254,11 +277,15 @@ WifiState Network::wifiState() const {
   state.gateway = WiFi.gatewayIP().toString();
   state.subnet = WiFi.subnetMask().toString();
   state.rssi = WiFi.RSSI();
+#else
+  state.connected = false;
+  state.rssi = 0;
+#endif
 
   return state;
 }
 
-EthState Network::ethState() const {
+EthState NetworkService::ethState() const {
   EthState state;
   state.connected = eth;
   state.mac = ETH.macAddress();
@@ -275,9 +302,9 @@ EthState Network::ethState() const {
 ///// Global object
 
 WiFiUDP udpClient;
-Network network;
+NetworkService network;
 
-void Network::ethEventStatic(WiFiEvent_t event) {
+void NetworkService::ethEventStatic(arduino_event_id_t event) {
   network.ethEvent(event);
 }
 
@@ -289,6 +316,6 @@ void networkTask(void * parameter) {
   network.task();
 }
 
-void Network::setupTask() {
+void NetworkService::setupTask() {
   xTaskCreatePinnedToCore(networkTask, "NetTask", 4096, NULL, 0, &NetworkTask, 0);
 }

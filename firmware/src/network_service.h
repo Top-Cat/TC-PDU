@@ -1,17 +1,29 @@
-#ifndef network_h
-#define network_h
+#ifndef NETWORK_SERVICE_H
+#define NETWORK_SERVICE_H
 
+#include <soc/soc_caps.h>
+#include <Network.h>
 #include <ETH.h>
-#include <WiFi.h>
+#include <WiFiUdp.h>
 #include <WebServer.h>
 
-#define RETRY_WIFI 2 * 60 * 1000 * 1000 // 2 mins
+#if SOC_WIFI_SUPPORTED
+#include <WiFi.h>
 #define ETH_CLK_MODE ETH_CLOCK_GPIO0_IN
 #define ETH_POWER_PIN 16
 #define ETH_TYPE ETH_PHY_LAN8720
-#define ETH_ADDR 1
 #define ETH_MDC_PIN 23
 #define ETH_MDIO_PIN 18
+#else
+#define ETH_CLK_MODE EMAC_CLK_EXT_IN
+#define ETH_POWER_PIN 51
+#define ETH_TYPE ETH_PHY_IP101
+#define ETH_MDC_PIN 31
+#define ETH_MDIO_PIN 52
+#endif
+
+#define RETRY_WIFI 2 * 60 * 1000 * 1000 // 2 mins
+#define ETH_ADDR 1
 
 extern WiFiUDP udpClient;
 
@@ -33,13 +45,13 @@ struct EthState : NetworkState {
   uint8_t linkSpeed;
 };
 
-class Network {
+class NetworkService {
   public:
     static void setupTask();
-    static void ethEventStatic(WiFiEvent_t event);
+    static void ethEventStatic(arduino_event_id_t event);
 
     void task();
-    void ethEvent(WiFiEvent_t event);
+    void ethEvent(arduino_event_id_t event);
     bool setupComplete;
     bool isConnected();
 
@@ -74,6 +86,6 @@ class Network {
     void setupAP();
 };
 
-extern Network network;
+extern NetworkService network;
 
 #endif

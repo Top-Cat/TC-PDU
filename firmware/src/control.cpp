@@ -2,7 +2,7 @@
 
 #include "i2c.h"
 #include "config.h"
-#include "network.h"
+#include "network_service.h"
 #include "logs/logs.h"
 
 Output* PDUControl::getLowestPriority() {

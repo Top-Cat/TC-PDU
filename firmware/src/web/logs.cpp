@@ -3,7 +3,7 @@
 
 #include "config.h"
 #include "logs/logs.h"
-#include "network.h"
+#include "network_service.h"
 
 void PDUWeb::logEndpoints() {
   server->on(UriBraces("/api/logs/{}"), HTTP_GET, [&]() {
@@ -95,5 +95,5 @@ void PDUWeb::logEndpoints() {
 
     sendStaticHeaders();
     server->send(200, textPlain, "Done");
-  }, [&]() { });
+  });
 }

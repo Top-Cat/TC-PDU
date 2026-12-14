@@ -36,8 +36,8 @@ bool rmt_rx_done_callback(rmt_channel_handle_t, const rmt_rx_done_event_data_t *
 
 void rmt_rx_task(void *arg) {
     const rmt_receive_config_t receive_config = {
-        .signal_range_min_ns = 100000, // 200 ticks at 2MHz
-        .signal_range_max_ns = 20000000, // 20ms idle threshold
+        .signal_range_min_ns = 2500, // 200 ticks at 2MHz
+        .signal_range_max_ns = 16000000, // 16ms idle threshold
     };
 
     ESP_ERROR_CHECK(rmt_receive(rx_channel, rx_symbols, sizeof(rx_symbols), &receive_config));
