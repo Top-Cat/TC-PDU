@@ -31,7 +31,6 @@ void PDUControl::task() {
     config.getOutput(idx)->init();
   }
 
-  uint8_t mod = 0;
   while (true) {
     float localTotalPower = 0;
     uint64_t time = esp_timer_get_time();

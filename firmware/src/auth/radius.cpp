@@ -5,25 +5,6 @@ extern "C" {
   #include "../crypto/md5.h"
 }
 
-uint16_t htons(uint16_t v) {
-#if SYSTEM_ENDIAN == _ENDIAN_LITTLE_
-  return ((v & 0xff) << 8) | ((v & 0xff00) >> 8);
-#else
-  return v;
-#endif
-}
-
-uint32_t htonl(uint32_t v) {
-#if SYSTEM_ENDIAN == _ENDIAN_LITTLE_
-  return ((v & 0xff) << 24) | ((v & 0xff00) << 8) | ((v & 0xff0000) >> 8) | ((v & 0xff000000) >> 24);
-#else
-  return v;
-#endif
-}
-
-#define ntohs htons
-#define ntohl htonl
-
 static uint8_t nextIdentifier = 0;
 
 RadiusMsg::RadiusMsg() {
